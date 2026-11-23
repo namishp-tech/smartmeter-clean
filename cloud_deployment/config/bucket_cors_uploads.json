@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://REPLACE-WITH-YOUR-API-URL.a.run.app"],
+    "method": ["PUT"],
+    "responseHeader": ["Content-Type"],
+    "maxAgeSeconds": 3600
+  }
+]

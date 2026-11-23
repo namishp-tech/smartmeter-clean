@@ -1,0 +1,22 @@
+# Builds the three container images with Cloud Build and stores them in Artifact Registry.
+# Run from the PROJECT ROOT (the folder with run_pipeline.py):
+#   gcloud builds submit --config cloud_deployment/deploy/cloudbuild.yaml `
+#     --substitutions=_REGION=asia-south1,_REPO=meter-images .
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "cloud_deployment/api/Dockerfile",
+           "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/meter-api:latest", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "cloud_deployment/worker/Dockerfile",
+           "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/meter-worker:latest", "."]
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "cloud_deployment/dashboard_cloud/Dockerfile",
+           "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/meter-dashboard:latest", "."]
+images:
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/meter-api:latest"
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/meter-worker:latest"
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/meter-dashboard:latest"
+substitutions:
+  _REGION: asia-south1
+  _REPO: meter-images
+timeout: 1800s
